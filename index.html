@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>דשבורד בגרות טק</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* one column: filters, headline, charts, tables */
+:root{--bg:#f3f5f7;--card:#fcfcfb;--fg:#14212e;--mut:#556575;--line:#dde3e8;--s:#2a78d6;--c:#eb6834;--n:#1baf7a;--soft:#e8f0fa;
+--font:"Assistant","Segoe UI",Arial,sans-serif;--head:"Rubik","Segoe UI",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111416;--card:#1a1a19;--fg:#eef2f5;--mut:#a3b0bc;--line:#30363b;--s:#3987e5;--c:#d95926;--n:#199e70;--soft:#18283a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111416;--card:#1a1a19;--fg:#eef2f5;--mut:#a3b0bc;--line:#30363b;--s:#3987e5;--c:#d95926;--n:#199e70;--soft:#18283a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--font);direction:rtl}
+main{max-width:860px;margin:auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+h1,h2{font-family:var(--head);margin:0;line-height:1.25;text-wrap:balance}h1{font-size:28px}h2{font-size:19px}
+p{margin:4px 0}.mut{color:var(--mut);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.kpi{border-top:4px solid var(--k);background:var(--bg);padding:10px 12px;min-width:0}.kpi b{display:block;font:700 32px var(--head);direction:ltr;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin:8px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px}
+.grp{margin-top:14px}.grp h3{margin:0 0 4px;font-size:15px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr) 108px;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.track{height:12px}.bar{height:12px;border-radius:4px 0 0 4px;background:var(--k);margin-left:auto;margin-right:0}
+.val{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}th{color:var(--mut);font-weight:600}
+svg{width:100%;height:auto;display:block;direction:ltr}svg text{fill:var(--mut);font:12px var(--font)}
+.note{background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:10px}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);padding:4px 8px;border-radius:6px;font-size:13px;z-index:20;direction:rtl}
+summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font:600 24px/1 var(--head);color:var(--s)}
+details[open]>summary::after{content:"−"}details[open]>summary{margin-bottom:8px}summary:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--s);outline-offset:3px}
+#gate{max-width:340px;margin:15vh auto;padding-inline:16px;display:grid;gap:10px}
+#gate input,#gate button{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#gate button{background:var(--s);color:#fff;border:0;cursor:pointer}
+</style>
+<form id="gate"><h1>דשבורד בגרות טק</h1><label for="pw">הקלידו סיסמה כדי לצפות בנתונים</label>
+<input id="pw" type="password" autocomplete="off" required><button type="submit">כניסה</button><p id="err" role="alert"></p></form><div id="app"></div>
+<script>
+function start(D){
+
+const $=id=>document.getElementById(id),years=Object.keys(D).sort();
+const S=[['school','האולפנה','--s'],['city','בנות קרית גת','--c'],['nat','בנות ארצי','--n']];
+const M={tech:'בגרות טק',m5:'מתמטיקה 5',e5:'אנגלית 5',me:'מתמטיקה + אנגלית 5',phy:'פיזיקה 5',cs:'מדעי המחשב 5',chem:'כימיה 5',bio:'ביולוגיה 5',m4:'מתמטיקה 4',almost:'"כמעט" בגרות טק'};
+const rate=(y,s,k)=>{const o=D[y][s];return o&&o[k]!=null&&o.n?100*o[k]/o.n:null};
+const pc=v=>v==null?'—':v.toFixed(1)+'%';
+const cnt=(y,s,k)=>s==='school'?` (${D[y][s][k]} מתוך ${D[y][s].n})`:'';
+function group(y,k,title){return `<div class="grp"><h3>${title}</h3>`+(()=>{const max=Math.max(...(title?Object.keys(M):[k]).flatMap(m=>S.map(s=>rate(y,s[0],m)||0)),1);
+return S.map(([s,l,c])=>{const v=rate(y,s,k);return `<div class="row"><span>${l}</span><div class="track"><div class="bar" style="--k:var(${c});width:${(v||0)/max*100}%" data-t="${l}: ${D[y][s][k]??'—'} מתוך ${D[y][s].n}"></div></div><span class="val">${pc(v)}${s==='school'&&v!=null?` · ${D[y][s][k]}`:''}</span></div>`}).join('')})()+'</div>'}
+const G=[['school','האולפנה','--s'],['city','קרית גת (בנים ובנות)','--c'],['nat','ארצי (בנים ובנות)','--n']];
+const gl=(y,s)=>s==='school'?D[y].school:D[y].all[s],gr=(y,s)=>100*gl(y,s).tech/gl(y,s).n;
+function render(){const y=$('yr').value,sc=D[y].school,a=gr(y,'school'),b=gr(y,'city'),c=gr(y,'nat');
+const cmp=(x,z)=>Math.abs(x-z)<.05?'דומה ל':x>z?'גבוה מ':'נמוך מ';
+$('sum').textContent=`ב-${y} שיעור בגרות הטק באולפנה הוא ${pc(a)} (${sc.tech} מתוך ${sc.n} תלמידות). הוא ${cmp(a,b)}ממוצע קרית גת (${pc(b)}) ו${cmp(a,c)}הממוצע הארצי (${pc(c)}), בנים ובנות יחד.`;
+$('kpis').innerHTML=G.map(([s,l,k])=>`<div class="kpi" style="--k:var(${k})">${l}<b>${pc(gr(y,s))}</b><span class="mut">${gl(y,s).tech.toLocaleString()} מתוך ${gl(y,s).n.toLocaleString()}${s==='city'?` · ${gl(y,s).schools} בתי ספר`:''}</span></div>`).join('');
+const i=years.indexOf(y),w=years.slice(Math.max(0,i-2),i+1);
+const av=s=>100*w.reduce((t,q)=>t+gl(q,s).tech,0)/w.reduce((t,q)=>t+gl(q,s).n,0);
+$('avg').innerHTML=`<b>ממוצע ${w.length>1?w[0]+'–'+y:y}:</b> `+G.map(([s,l])=>`${l} ${pc(av(s))}`).join(' · ');
+const steps=['m5','me','tech'].filter(k=>sc[k]!=null);
+const mx=Math.max(...steps.flatMap(k=>S.map(s=>rate(y,s[0],k))));
+$('funnel').innerHTML=steps.map(k=>group(y,k,M[k])).join('')+(sc.me==null?'<p class="mut">השלב "מתמטיקה + אנגלית 5" זמין בקבצים שעובדו רק ל-2024–2025.</p>':'');
+$('pot').innerHTML=sc.almost==null?'':`<div class="kpis"><div class="kpi" style="--k:var(--s)">מתמטיקה ואנגלית 5, בלי פיזיקה או מדמ״ח<b>${sc.gap}</b><span class="mut">חסר להן מקצוע מדעי אחד</span></div><div class="kpi" style="--k:var(--s)">"כמעט" בגרות טק<b>${sc.almost}</b><span class="mut">מתמטיקה 4 יח״ל במקום 5</span></div></div>`;
+$('subj').innerHTML=['m5','e5','phy','cs','chem','bio'].filter(k=>S.every(s=>D[y][s[0]][k]!=null)).map(k=>group(y,k,M[k])).join('');}
+function trend(){const k=$('mt').value,W=Math.max(320,$('trend').clientWidth),H=270,L=42,R=16,T=12,B=26;
+const vals=years.flatMap(y=>S.map(s=>rate(y,s[0],k)).filter(v=>v!=null)),max=Math.ceil(Math.max(...vals,1)/10)*10;
+const X=i=>L+i*(W-L-R)/(years.length-1),Y=v=>T+(H-T-B)*(1-v/max),i21=years.indexOf('2021');
+let g=`<rect x="${X(i21)-10}" y="${T}" width="${X(i21+1)-X(i21)+20}" height="${H-T-B}" fill="var(--line)" opacity=".5"/>`;
+for(let j=0;j<=5;j++){const v=max*j/5;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}%</text>`}
+years.forEach((y,i)=>g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${y}</text>`);
+S.forEach(([s,l,c],n)=>{let d='',pen=false,dots='';years.forEach((y,i)=>{const v=rate(y,s,k);if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i)+' '+Y(v);pen=true;
+dots+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="var(${c})" stroke="var(--card)" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(v)}" r="11" fill="transparent" data-t="${l} ${y}: ${pc(v)}${cnt(y,s,k)}"/>`});
+g+=`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${n?2:3}" ${n===2?'stroke-dasharray="6 4"':''}/>`+dots});
+$('trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="מגמה: ${M[k]}">${g}</svg>`}
+years.slice().reverse().forEach(y=>$('yr').add(new Option(y,y)));
+['tech','m5','e5','phy','cs'].forEach(k=>$('mt').add(new Option(M[k],k)));
+$('lg').innerHTML=S.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[1]}</span>`).join('');
+$('tbl').innerHTML=`<table><tr><th>מדד</th>${years.map(y=>`<th>${y}</th>`).join('')}</tr><tr><td>לומדות בי״ב</td>${years.map(y=>`<td>${D[y].school.n}</td>`).join('')}</tr>`+Object.keys(M).map(k=>`<tr><td>${M[k]}</td>${years.map(y=>{const v=D[y].school[k];return `<td>${v==null?'—':`${v} (${Math.round(rate(y,'school',k))}%)`}</td>`}).join('')}</tr>`).join('')+'</table>';
+$('yr').onchange=render;$('mt').onchange=trend;addEventListener('resize',trend);
+const tip=$('tip'),show=e=>{const t=e.target.dataset?.t;tip.hidden=!t;if(t){tip.textContent=t;tip.style.left=Math.max(4,Math.min(e.clientX-60,innerWidth-230))+'px';tip.style.top=(e.clientY-40)+'px'}};
+addEventListener('pointermove',show);addEventListener('pointerdown',show);addEventListener('scroll',()=>tip.hidden=true);
+render();trend();
+}
+const E={"s":"UHjdkFvdCv85uGCpzPaf3g==","i":"FWJx4nRQmBgah3ej","c":"LY0YZi0glLzoVLd2+6Si2lLHCggP9zEtOBn3lWmZy7NN96fpttrDL3cZFXaYB4klbA4wnrww/dl9PfT6WkTrHNDV1N5FSzBqw+cc6YgTIlyxKNja8i9y8gi2T/Mv4pRbIrzkFHLkfohteJe/44YObxxnWnM77QQwTE5xyAF3RXx9Rv1E6VNZyjVro6i4z/G81/JHUN8FBOF2IPPNp+dnSbMyRJBZevHtjZC9qT8n4/XGZ+2uqwZL1q1uZw1NZDhi0w2UhXITvGgngUpv+2jL7Xev9YMsiuB5MrPzh62CW8T4c1sjQhSdSBrr3ZiIudtjsK0UvZ/FFiyXlezdIpxYGwtY4UPQPcCZzhKzPlUV7FXYjC4HlM10MdNo5mv4bWdLXHi3h+bIDg3tnQ6IDZmO9YTZU37UoTh7C4SPvagSl0azwUbn97nsKy4A1OOMdHmzmH/OH7UyP76qWCMZLn5wDiw5IfDqxIN16HPNI0FG+bMUp12mlRD8t/8MpElvAuW0gLecBG/t4+8i8JKLzu1sKTM4pQ3QRSDf0sw6+4XgBNK0jNYczPD1usERd+i6oysUARaZWW4Pi3RcyPdszg0IOz32tRYvfO+014j6lUpn0tnMsbv5mIPOdGZ+BD2PpyIREYGRAMYC6ySRwbGiVJ0Jp0n+oWEqxdULy4hJW299D5k0rDjDQQ/GVYwCkoJLSnXJSZI368y/8a3+d6BpAA8SWSjr+HXsWF7wP7gb92tf7qxsPhGbwcpVXFccN+pNG3JhFSpu18JS/PEaoqbQwvcusOuTzUYpJy8gZUtTFdHD3DuXlmd/LuCs9B7QmdUhqxSuqMMQhm+VnU30EFBC6OBREmFk2E/KBIhY6SGYW51YtyIydy2rIUnbRlok2EAJUTOYQ5YpUoas8Zim9hKqw11yfsNrMO6WGjXCaPTnyC+EeF2B6xwew+MsiINjfkc2EOiAeZttYkxZj1XgtEEHd0uKYAluAXE06k0V6pJMDo00OLfucdtRhBfkT7m3XVaKES+mSiPJQijJvgSAZr++VLzwmGrRNXqvlTxURLUnUpHrQFj6hFJKccHC2TlL8zLKaT4JX+Vimt9jOMHPFIjQXpmfcarAYhvAMS3bJRQPKGhiUxa4hE1x7/MD6TL7HcU3IP1xqZIzjXPKBJ/bVlqODfTAOJR/ZFA8sh93VA8LTIX8lNSTtpCDwsRboBUcjk1nmw2Entjx5GGLiYgXrvV6QpRZl7h3p3mkZ63AM1RBBGuBS47J8+5/Vb97KvwJK7on72b00dczXGadQnB/XEemPPuVjppm339jop4xqX6U7LDTYLzbXEJeTZVAr4Rxzja+Zqnw4vbj/pnNE9R0XF4JoaGvEt0aAV5PvB1IxBFAi3hCfKiGJt4/pdr7zKvh6P9Y87pPKNS5PZtk18H4ww+AaKr+atKWDYxQmrACZfGHLyEc64q4W0Z8HY77/vKt9jAwewL25UON2VI5d0JI0P0R/cNu4aEFNFaaXeAAj91MyPxjGD4byr7UmF5ChH/dRD9bpAIraT5y1s3uvRk3pDc+ojCXBnC6XUU9RtZ7BAAObQfoLW2x2o8CLZkNYTpUcuabo4O/Wq+IUvpyswFcC62pm0xm4C/9IMaay0fH/g6sOo7KcSt2rFAgL64qbeBLFR5pTwPHF1UULDt8xWOlbVYwD2pVHZ9Z5GrlWcE/AEiP9FXxkBf7I3u2kf4GHQC0i38QlNmsurk4D6fILAKXLw/On2UHwXV58TtdRgxN1l25iq+TsGZ/Pu5feXp6dtM6S4I7FQlglMGprjEkvgcM/DWhZ/RmZA94YDxCiwX9mcHYmXUfloBDjqkbI0jfLZE40JrIXKH+YSuPKP40L//6cv5AUz3GbyOeSMFFl2RqyEAjsEx2sv/qU1nMNNFr9Sdb2Chdj18O78B+ABFnC4f8qHwsCCO7aa37TTUhb51UViuSsZU7eOG3njtw2QSOI9KklZciRNK6OymFsiuOsMfmbT6nL1EBHmQf2nZcCdmJr9uftKFZHvVfjdjw+elob2ku435f/chVLRBEVsT6R2Jk8ttn1cM2P5cnJ3Ure5vRnZcmBYBwfb/MCT0Pgqs5haAnb4vfQ5i21ncB1qWYDDaH5/JqWBc9Ys5+WJ7S03z9jvdVQGshHTq8mE2QlaCJ6OeBPMqcpMUfmedU27HljrZrrtZiz9g7QPrOR2/AQWQWquFLifx1cEFzgXzn753nMA4rWGN3mx3Oc2HH2CHl9gqa5JrGRptGGOhvpl/8ps3aDryV25gzwCDrbrXYVVfizzug/lg3EiUYoUipa3C3tCIBCvJwEekQlv49ALeoKA1/jHEJ8091rsz1gq21iRp2+jsGieGnOSl5FhwM+BohX1LWQP8yMP4cEpOOlKHeTldVmRRgm/thdWMLa29nFA1QidbyJ+aGFdtYW1dMnGt4c7q4RiX1RRYRFruUtaw69bY9rkRs5MWFSjNZgfpkiwOK9P20UDzubcHC5HGNhsk4WZyryMlxBiFAaAjtN2TQanmflwxGaDHngPH8a3Yo8lwBy9CO3RJlEy7+CAypC+9FX7vusrYT1DA+mtt+VlpCm1dmIIPCWV6HTDsLMkPMPeVAFphugsQDe4J21/cm1mZpMcKu7BEphFZLxh2LEVMP2mtqOEKUQoRmysf9V9O5ngahihxue1DzeZAciMmPydTTqhxzSITFBqjEDdcG+8fg+Rlk7f+SPmiXLuCY+3RFHj8LxfweD9LFAnaBMViVmaWdmwRRxS+KJiF29pRwUUbJpvMnDW71bqVlqCFLIqB4tdGjnZMga6GDA6PqyAAe8JtVByuW+f/UyfbpVIrl2Mj8pK64Ja5mmpZvO0yV4AjsPjhwMy8TqRPKe61iHWnzJm+y0BXbyTCl5VJSRpBYHqP+i+xtoQ3pVoNqsBS5Lt7F7vvtaWz7xS+6I5agZpWNOHfEbp89V117hoVOmui6x8hGt5sPToCnLdabiyL2VyFH6ONxBe1wEHCb7ozkt5HPkV5fz/HqpzsixeDio0LqGuUz4WI5smWLuUyZn3l/q3qFfh4mFx8JHv/yyBpO/owGWmtxRZod34Ia1Fkii0k7nqPL9Q2X4jHg+a3o1OwBvhtbUrkFWeAxFQuiZLx5R00PDVeXLhrLy9SiVZqAfOOBb4ZQigvSHc/YqufoM+KewSAZHO3UEVMmEF5zFY67zGjdW3JEu9OEPJQdwC4YIarSBDiCFW+VJ5TdrhlKDvc2KFxQOeIBGrO0Z0mxf8WnyZJXkVieXubW5WQwcgz433NHRs23tMnJfNF2dZdwA/xNPXZ2Bomygq6GbDgkh1tKsnr0utPXallcT6mpsUL6G38SSZDGKhf4jZNAROg4GyqnggsRLOaPxASOtdnS0aykDu9UCNerhEemZ5iVDfzTPTLiwdoi0XqglNUrVR/DxbfHIXFn30BDJLxKl6R1JpdZXdq576X6jQ3TsQI9PF4vCNGB/d5yL5MMBPqgkdBpJ7xeH9Ledm2HboxFwmdL128Beh88Jylx7NYo8tylof78as6DM8H0ti9h/5udfk1S9FkhsZZpS/kDoji0TTzq1DZjb730RN3c57A3syTHPYjYOAwKjPUaM/yoDNhOY969i9b6YDmvVtJColBKzo6qL8JUtI5V5s6IwT8cT5jKfMEVM9liBkzaM6wUkRoJyaK9FxPJHGqHwEhBF6DKay4LrqiOdABb+mInvgR1mU8y9USFegEu8KJdL/TnBr0qjeBJiZhIVNTu6yUTsVxkTTXkHDDnama5KFGs8tgd3wcENnDRFX0ikVhg87gLbtWFbx4ZbJN0Fg0nWgpyvav20Qj1L+x0Ub0Wdx3vpJesse+CTFtEjOCENoW25bFDZQriuHOKEWmB43TKFGea/HH8d7SxjQFR1A1YZf2dOWUE4cT5WFEG/g1exYZq3A0ydKtTu3NRY/qSa64B6P59ldTJPZ10VrOG0CbgGHt7dDcgieWRAPZQv8G3J5sEufTvydAI8THDUqcteg6k0U/P1AWzKuZWPuPu19cmPjcv01Q+bUGvNfB/Jl7ijRidhqchnk4jZSETv3B3mOz/Tv9LyjyC53UsRrnwksRB0H0FewIEPpM1hurFR0C4Deg7CwHwLrT4o2RVe8cmoB6QmZaNyUEngUsvgQhvPwzNwAF9q0tvvNztZCiGoap8GKbGcqlNnKwf/TbU2uTzKMs9jVEr9sX/Kx9Z3X6J2vLOEI/LA9qTQNlW9cMe+Kigy4RW1OqL92ipHDO8oDZvkqertV32q2dRPiS8knj+vBwwtG1WdAk7+XH94YlEa2xlY130vyGICiTlQgjaZlQGw2l7AfF3Kt9t95dNixLI0fNyAmxwqugSFKbwGZ62ROmkOpfyEBMmU+hTCxoZcT7ZIWDt7iDWAyMaNhcGLvXtfjF9suylmXN5/hrMqnde7rRDgJS8Q46HL/OzuMrOVn0l7Fp44O/JOXtQWCouFjLO95+Ko0eWK8GUw7ZxHX4pcJ/aunRtT4fxaGKUUaQZnexsjxMnTudBz6ToxeH0+89XhxoLpx6mrefb0XQO3j/YepzWbY3o2o4x6QAvJjTpvEWqYcKlKebI/2SlWwgHFaumRFFoAAmlSXlGHnrc6tTC4PC9L65AS5MVnyQkHJft07X5cpLaiS2rJZxQjKtlE/k8g6ouxGoTKL3+9qDPFf44hF8bO+HArs+gv3nnkGjznpgLV6wpyltk7tEAwn4WrmVNmK2tF3i8z2HMBUDjYs0aO/c+1FmqbWoki+GsmLXMpTdleG7wg4q0bceu/+VZpr+Xow18E66vvVjTjBpOjbTlmzjlW8Vn34B6ep/Ze6babq8BDAEIHX2YF19GLVkfhXPq7057tFMIYsyVM9bMeXKtC0BYvv92SBVHTjSznle3s2B8p//9lRCeePKowRey+gCHwptKD70LuaClSNQg+nEMLOGpNU08QX9FyOQr7ymgf/9jDL7a0aEmdIFUaWpsgsVKX7ZCtGpRc05rqad4pJM6BGV7DWw3Cyt47Q/nDFHdbL9yP0w51OFwQKtd51hjgcbKGbaFR+QZC8LD0mvr0yHLIwfU1wO9oGuB7TnqfYBYWaigdwk2sdRx3WLerZeUZ15+Pfj+A3zbtZrEkncZ6l4aK2OByVXwXNIUH5J0cTQTM0wtlkAs7nwqBbdDNlrO+fmkRBQNlJ4SS8Wwtc7cANpVrGcZVPXE5JSVls1P5GZV1q3OtKo22ztugP3pWT35bBoEurpEQAaWqM0dnw23zDWBRDD9cUKdNLBZlZwbB2DRjPo+bPaIEZoNA4z61ZPvl7RTDoqFJEQR/W/LJ5KnXR3+nnSPRdPHVs66NaFMorBBrZqCXI/bmly8N1JpaD8ahsJIzCGEryA0jxVq0/n0v3foJtqzVPBBAO6/bkDD1t0UGWCo7VsDu8/2JCAbDC3hiZ9ztOLAlg8zFZAeVNbQjnfY9/r6xCRaJmcjtnhJUm7XBcmQb5mIa3QvwQX2g+isuJPoUzrKC/e3mlll6F3pIeFhmaibfkqme0339H7rESNN22Fa2PM6hINIfs9ylVpH0An1lF87rD2qK+DT9eJJzUCLX5lq+rPNcoq4xlYxqjghIvNBJa9mP8kST5L3b/FZ9Yua0s2B8bj7vDiigltBTHj4JhnSTUo0MYEd0WJ9ESxvq+Kq1otdz7iB0ie5231vGDHi337MDH5/YVILE3dv81pQ+Ifo/isJpTVswuAFIptY0eUYYEI3CRPQx+Ry9JfGnI6BsDpSFYaD0CNWn+Xq0Cp0zu/DgB1wIFrXvOqsKo78AQ9xQ0G2ojFonLJn6j0IGQ9E2csVY5cYxR6cb7sppQ789kKfpQJBNT9nnEN51duk0T1BbAvJE4FShAbVydkwJrS19dEf7wki2DsBH2GcImQOZU4cBpQOUOOPDP1/ulTc6I00gDOSXwh4aIWhsfvD38wrRc0LA9HB3jVO9yWl0Z0w6AWAoTq0eL37OZTly3pK4ASiz6sU3fgZzW1gCrcFqtJXXLQ/KhCDoCQ4wlaQjlj/5ByTeF8gpAw+MNScS02wPg6p4aJD6pLTn7WkpGcfcexwY1aS6fosmOaetmlcn3picl9CH3NZqXZTSNDfXG9EdKK9pJwXG8l4hcJiUHmD2wQUi9xmMBSavK4MxdU+sSt2ZLXWDLWVHFJiYTJDb7nXSriqs4eTdx9UnPC5HMIHUCRlYAkWS1gtYFkGPom5KHk8hP/Id/l4PD+HbY3ho8X8yGkZn4IM4sJf7NHDrN6DfUc27/NftAdEkj+ZIHRqCoTEyDHYXgT86JyWyGx0FrZNtd2C9hWPBzmGEMtdgGqBwEqovyY7S/nP3s6RiKhE2jUNjONHHK5+KZTy3sCLX/z4eythsfM/SrR/9ErI16Re1A/lbykKUPI8XyE0zuJkPUcoYGbr4JRV3caGC2nS5swBZwdKdOFoxJcva+USrKsrZrchgoVYMY6snRHh0EbJDN1/F8wwHjAW0QQYvix9KRWh/vTgDG5J2XwFKe+HPy2XYhqNLkhVSb8dKG9PRYpiVA1ZMejsankAS0ueCpvkfmuIZ2llBJK7SfXtDup6q4h9aN36OaQG7D5Z7y1XM5dJEyvXEKqxC1K4RQN9eFq3ty3lZdEXV5RA23T6jLsRYE/NkskRttG70uHa12NyFGNAdppTCj+c+9gJKNsOH9+DESO1fP2F5cA1k9Y5BL6tRduCLKgrBONsahkPZRfmQl2hKsrKMHGvw+JX4VCf12w45EXK25ehResZ7WkK/0zJCs9PMDt6whTm8s7Pft/afYcZmh1oaf92DP3ZpWyUDE4RfiYR6TLrR0484pBMWnXQJmDU9CZTNjBnYiyV59wVPeoVIIku340GAlfSnt0tLzRfwwMOrm+N77OvnQuFvB+o8nt8IrNwKZb5yDa2upVtze4gBGp+86R5UCE2PCl2sCnvflQQZNb8UqOm0gu+QtqKaXMrM199N7q3h5fXZXvJZA2wTBKHfRHBvZdalhzN6qA7niwNyOea4Dbgm9ME5N8ciak8jeLX3TEINtfM8h5Rd96Zklf5Z9qoqNIv3jCz89q/ZxYVWEP5e+pHM4HgV9A5Qd4DXAf16JebvVMTPkF206lwezPVgKZQcqGOnpayxxiq7+57vttx6jRjc92mes7odYukEgnCJAzctWynzTSwz9cqmz4y03ED9i1onyIAcpyZeuy5C96D9LvR8bSrFN9AlSqHa0vlWkGysvp85LwH9YkNac9+UxbM2ZFio+6kb+K2YbCro7CRN+GBYPUIx51J0EoKN/9cuAsLPt3RQM6wNfv96zgXE8W61+1iF5opmEyo+5D9bRHfhAAHQIJ8dS9/lBY8fC42sp4nT3OjXVmzU1sT9ph95jqkbNK0i0p4n15iESUHIzc9+aHU2idb1aImChRnvsNo0uYvfqz/IGrKY0txn40JgsY/zxvYeuuVYeulPARQFYNFFZlMZcUsTwK0UBulmo0QKAB6Ct1WruuNQuGKh4516F/GsMSl2c/HN6D5ozXJdLAuNaqC8HP6O7WriVfZ/M2nr0Vg4xhJ7hHBDTohr4aXYyBIMJnrv3fdSAb94+/R++Ey5cup/ZgV3GtT4VwPzDESxb+bFZFKA2Z2Q0nz2a75J7WSIAFFjT0X1eCdoM6JSyYbSHW/4Wj5JNkzDXWtgBHZtyyN9uRN5vryDDTORpfhCrjW1MnF6K4gDn3dB7GB3XUkOOfqxXfi6ohXxS/Mdjr/Iudd6BWRa51KcsR/AovJpr6ouz8oJLkEzklT/HeiucyPq21e0fAANChhKaUqud4o9C1Iklb9qFf1Iq2YorQO0nZ2L2fhexRehoJ46QcoRZtX53CKCaW2aGWd/4jnC7uySD+C9j5VcJQHZBb4c5OawXzxyYoCtMUwOZEnMedBL8L4vbfSDX5SB/7QoDOoocsm5WVUXOo2uj/bc3EFm19wZc8r+djq9YzXJ8WUa1l+2WppDHVlmx1HwYr5Be84hIajpBcbmeP++cHkRKDZnew0L3RzU7vhvZPvR0OkCmdP48eHw74MoGRALYsGJ4b+Kl2rFsnf2tgyPDR5JCfLqpWs/Xxms8Lf/4szknGKXgpskiY/U3oWxmTLrvXPDZEV7kqgU68PMsFG8bHNAt+vuWOJQQSJ3s4sb+ntT2lINvAhB/p0ofAalJHlfF4F"},bin=x=>Uint8Array.from(atob(x),ch=>ch.charCodeAt(0));
+async function unlock(p){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bin(E.s),iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(E.i)},key,bin(E.c))))}
+document.getElementById('gate').addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('err');err.textContent='בודק…';
+let x;try{x=await unlock(document.getElementById('pw').value)}catch(_){err.textContent='הסיסמה שגויה. נסו שוב.';return}
+document.getElementById('gate').remove();document.getElementById('app').innerHTML=x.body;start(x.D)});
+</script>
+
+</body>
+</html>
